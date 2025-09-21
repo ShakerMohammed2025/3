@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام إدارة الأعمال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            direction: rtl;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            margin: 0;
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin: 5px 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-menu i {
+            margin-left: 10px;
+            font-size: 18px;
+        }
+
+        .active-menu {
+            background: var(--secondary-color);
+            color: white !important;
+            border-right: 4px solid white;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+        }
+
+        /* الشريط العلوي */
+        .topbar {
+            background: white;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f5f7f9;
+            border-radius: 20px;
+            padding: 5px 15px;
+            width: 300px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 8px;
+            width: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+            object-fit: cover;
+        }
+
+        /* محتوى لوحة التحكم */
+        .dashboard {
+            padding: 20px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-left: 15px;
+        }
+
+        .icon-blue {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--secondary-color);
+        }
+
+        .icon-green {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+
+        .icon-orange {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+
+        .icon-red {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--accent-color);
+        }
+
+        .stat-info h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: #777;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .recent-activities {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .activity-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            font-size: 16px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* زر القائمة المتنقلة */
+        .menu-toggle {
+            display: none;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* responsive design */
+        @media (max-width: 992px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-right: -250px;
+            }
+            
+            .sidebar.active {
+                margin-right: 0;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .search-box {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الشريط الجانبي -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الإدارة</h2>
+            </div>
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="#" class="active-menu"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> التقارير</a></li>
+                    <li><a href="#"><i class="fas fa-file-invoice"></i> الفواتير</a></li>
+                    <li><a href="#"><i class="fas fa-users"></i> العملاء</a></li>
+                    <li><a href="#"><i class="fas fa-box"></i> المنتجات</a></li>
+                    <li><a href="#"><i class="fas fa-shopping-cart"></i> المبيعات</a></li>
+                    <li><a href="#"><i class="fas fa-money-bill"></i> المشتريات</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> الإعدادات</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- الشريط العلوي -->
+            <div class="topbar">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="بحث...">
+                </div>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=مدير+النظام&background=3498db&color=fff" alt="صورة المستخدم">
+                    <span>مدير النظام</span>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم -->
+            <div class="dashboard">
+                <div class="welcome-banner">
+                    <h1>مرحباً بك في نظام الإدارة</h1>
+                    <p>هنا يمكنك إدارة عملك ومتابعة أداء متجرك بشكل كامل</p>
+                </div>
+
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>5,248</h3>
+                            <p>إجمالي المبيعات</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>1,258</h3>
+                            <p>العملاء</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-orange">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>358</h3>
+                            <p>المنتجات</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-red">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>8,548</h3>
+                            <p>الفواتير</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart">
+                        <div class="chart-header">
+                            <h3>إحصائيات المبيعات</h3>
+                            <select>
+                                <option>آخر 7 أيام</option>
+                                <option>آخر 30 يوم</option>
+                                <option>آخر 90 يوم</option>
+                            </select>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="salesChart" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart">
+                        <div class="chart-header">
+                            <h3>نسبة المبيعات</h3>
+                            <select>
+                                <option>هذا الشهر</option>
+                                <option>الشهر الماضي</option>
+                            </select>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="pieChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activities">
+                    <h3>النشاطات الحديثة</h3>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon icon-blue">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>تم إنشاء فاتورة جديدة #1258</h4>
+                                <p>فاتورة بقيمة 1250 ريال</p>
+                            </div>
+                            <div class="activity-time">
+                                منذ 10 دقائق
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon icon-green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>تم دفع فاتورة #1205</h4>
+                                <p>تم الدفع بواسطة أحمد محمد</p>
+                            </div>
+                            <div class="activity-time">
+                                منذ ساعة
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon icon-orange">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>تم إضافة منتج جديد</h4>
+                                <p>سماعات أيفون لاسلكية</p>
+                            </div>
+                            <div class="activity-time">
+                                منذ 3 ساعات
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon icon-red">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>تحذير مخزون منخفض</h4>
+                                <p>هواتف سامسونج - المخزون 5 قطع</p>
+                            </div>
+                            <div class="activity-time">
+                                منذ 5 ساعات
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تبديل الشريط الجانبي في الواجهات المتحركة
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // رسم الرسوم البيانية (رموز بديلة للرسم الحقيقي)
+        window.onload = function() {
+            // رسم بياني خطي (بديل)
+            const salesChart = document.getElementById('salesChart');
+            if (salesChart) {
+                const ctx = salesChart.getContext('2d');
+                ctx.font = "14px Arial";
+                ctx.fillStyle = '#333';
+                ctx.fillText("رسم بياني يظهر إحصائيات المبيعات خلال الفترة", 50, 150);
+                ctx.fillText("سيتم تحميل البيانات من قاعدة البيانات", 70, 180);
+            }
+
+            // رسم بياني دائري (بديل)
+            const pieChart = document.getElementById('pieChart');
+            if (pieChart) {
+                const ctx = pieChart.getContext('2d');
+                ctx.font = "14px Arial";
+                ctx.fillStyle = '#333';
+                ctx.fillText("رسم بياني دائري لنسب المبيعات", 60, 150);
+                ctx.fillText("سيتم تحميل البيانات من قاعدة البيانات", 40, 180);
+            }
+        };
+    </script>
+</body>
+</html>
